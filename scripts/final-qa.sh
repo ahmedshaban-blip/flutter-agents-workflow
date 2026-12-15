@@ -12,7 +12,7 @@ set -euo pipefail
 #   5. Line coverage >= 80% on lib/features/<slug>/ (from lcov.info)
 #   6. Golden parity (--no-update-goldens)
 #   7. AC/EC traceability: every ID in blueprint.md has a matching test title
-#   8. File size limits for touched source files (widget<=150, screen/cubit/state/model<=200)
+#   8. File size limits for touched source files (widget<=150, screen/page/cubit/state/model<=200)
 
 SLUG="${1:-}"
 if [ -z "$SLUG" ]; then
@@ -162,8 +162,10 @@ if [ -f "$STATE" ]; then
     LINES=$(wc -l < "$p" | tr -d ' ')
     LIMIT=0
     case "$p" in
-      */widgets/*)                                                        LIMIT=150 ;;
-      */screens/*|*_screen.dart|*_cubit.dart|*_state.dart|*_model.dart|*/models/*) LIMIT=200 ;;
+      */widgets/*)
+        LIMIT=150 ;;
+      */screens/*|*/pages/*|*/[Ss]creen*.dart|*[Ss]creen.dart|*/[Pp]age*.dart|*[Pp]age.dart|*_cubit.dart|*_state.dart|*_model.dart|*/models/*)
+        LIMIT=200 ;;
     esac
     if [ "$LIMIT" -gt 0 ] && [ "$LINES" -gt "$LIMIT" ]; then
       echo "  FAIL: ${p} = ${LINES} lines (limit ${LIMIT})."
