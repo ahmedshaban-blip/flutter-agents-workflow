@@ -18,11 +18,25 @@ A multi-agent workflow for implementing Flutter features using Clean Architectur
 │   ├── verifier.md
 │   └── fixer-refactor.md
 ├── scripts/
+│   ├── install.sh            # One-command setup script for a target Flutter project
 │   ├── run-tests.sh          # Slim flutter test & profile-mode perf runner (failures/metrics + summary only)
 │   └── final-qa.sh           # Zero-token deterministic final QA gate
 └── test_driver/
     └── perf_driver.example.dart # Profile-mode integration_test driver template (copy to test_driver/perf_driver.dart)
 ```
+
+## Quick Setup in a Flutter Project
+
+1. Copy or clone this repo into your Flutter project's `.agents/` directory (or run `install.sh` directly from an external clone).
+2. Run the setup script from your Flutter project root:
+   ```bash
+   bash .agents/scripts/install.sh
+   ```
+   This automatically:
+   - Creates `.agents/CONVENTIONS.md` from `CONVENTIONS.example.md` (if not already present).
+   - Creates `test_driver/perf_driver.dart` at the project root from `test_driver/perf_driver.example.dart` (if not already present).
+   - Makes all `.agents/scripts/*.sh` executable and creates `.agents/workspace/`.
+3. Customize `.agents/CONVENTIONS.md` (keep it ≤ 100 lines per `G4`) to match your project's design tokens and error mapper.
 
 ## Agents
 
@@ -56,10 +70,9 @@ Shared rules defined once and referenced by all agents:
 
 ## Scripts
 
+- `scripts/install.sh` — initializes `.agents/CONVENTIONS.md`, `test_driver/perf_driver.dart`, `.agents/workspace/`, and script permissions in a Flutter project.
 - `scripts/run-tests.sh` — runs `flutter test` and prints only failures + summary, saving the full log to a temp file. Supports `--coverage`, `--tag`, `--golden-update`, `--perf` (profile-mode `flutter drive` frame profiling with graceful skip if no device is connected), `--log`.
 - `scripts/final-qa.sh <feature-slug>` — deterministic final gate: test/golden SHA256 parity, `dart format`, `flutter analyze`, `flutter test`, ≥ 80% line coverage on the feature, AC/EC traceability, and hybrid content+path file size limits.
-
-At runtime these are expected under a project's `.agents/scripts/` directory.
 
 ## Notes
 
