@@ -31,6 +31,7 @@ Replaces separate `context-pack.md`, `feature-files.json`, and `handoffs/*.json`
   "loops": {"fix": 0, "rollback": 0},
   "gates": {"blueprint_approved": false, "final_accepted": false},
   "golden_rebaseline": false,
+  "approved_shared_files": [],
   "context_summary": "Max 5 lines: target Cubit, data source, approved packages/permissions, active blockers.",
   "feature_files": [],
   "usage": {}
@@ -38,6 +39,7 @@ Replaces separate `context-pack.md`, `feature-files.json`, and `handoffs/*.json`
 ```
 - `size`: `T` = Trivial, `S` = Standard, `L` = Large (drives the pipeline below).
 - `golden_rebaseline`: `true` ONLY when human-approved Path B gaps change rendered layout → triggers ONE controlled golden update before Full verification.
+- `approved_shared_files`: exact `lib/core/...` file paths explicitly approved in `blueprint.md` at the Human Gate (empty by default).
 - `usage`: per-agent token usage `{in, out}` aggregated from G7 handoffs (G14). Record `NOT MEASURED` values as absent — never fabricate (G10).
 - Update `stage` at the start of every step below.
 
@@ -56,12 +58,12 @@ Replaces separate `context-pack.md`, `feature-files.json`, and `handoffs/*.json`
 
 ## Step 2 — Spec & Architecture
 - **size `T`:** Orchestrator writes a **mini blueprint** at `.agents/workspace/<slug>/blueprint.md` (≤ 20 lines: Summary · Files to Touch · `[AC-01]..[AC-0N]` · Packages/Permissions/Migrations: `None` · Out of Scope). Then **PAUSE for Unified Human Gate approval** (same gate, shorter artifact).
-- **size `S` / `L`:** Invoke `spec-architect`. When done, summarize `blueprint.md` (Requirements, UI Gaps if Path B, Architecture, New Packages, Native Permissions, DB Migrations) in Egyptian Arabic and **PAUSE for Unified Human Gate approval**.
+- **size `S` / `L`:** Invoke `spec-architect`. When done, summarize `blueprint.md` (Requirements, UI Gaps if Path B, Architecture, New Packages, Shared Core Files, Native Permissions, DB Migrations) in Egyptian Arabic and **PAUSE for Unified Human Gate approval**.
 - **size `L` only:** after approval, run `wc -l .agents/workspace/<slug>/blueprint.md`; if > 150 lines request ONE condensation pass from `spec-architect` (hard target ≤ 120 lines).
-- When summarizing Path B gaps that change rendered pixels (new widgets/layout), set `golden_rebaseline: true` in `state.json` (the approval you just collected covers the rebaseline — no extra gate later).
+- When summarizing Path B gaps that change rendered pixels (new widgets/layout), set `golden_rebaseline: true` in `state.json` (the approval you just collected covers the rebaseline — no extra gate later). Record any approved shared core file paths in `approved_shared_files`.
 
 ## Step 3 — Pre-Implementation Snapshot
-After approval, copy any existing target files (especially Path B UI) to `.agents/workspace/<slug>/snapshots/pre-implementation/`.
+After approval, copy any existing target files (especially Path B UI and any `approved_shared_files`) to `.agents/workspace/<slug>/snapshots/pre-implementation/`.
 
 ## Step 4 — Implementation
 ### size `T` (single agent — no second context):

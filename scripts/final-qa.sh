@@ -41,7 +41,7 @@ if [ ! -d "$FEATURE_TEST" ]; then
   echo "FAIL: ${FEATURE_TEST} does not exist — every feature must ship tests."
   exit 1
 fi
-if ! ls "$FEATURE_TEST"/*_test.dart >/dev/null 2>&1; then
+if [ -z "$(find "$FEATURE_TEST" -name '*_test.dart' -print -quit 2>/dev/null)" ]; then
   echo "FAIL: No *_test.dart files under ${FEATURE_TEST}."
   exit 1
 fi
@@ -162,8 +162,8 @@ if [ -f "$STATE" ]; then
     LINES=$(wc -l < "$p" | tr -d ' ')
     LIMIT=0
     case "$p" in
-      */widgets/*)                          LIMIT=150 ;;
-      */screens/*|*_cubit.dart|*_state.dart|*_model.dart|*/models/*) LIMIT=200 ;;
+      */widgets/*)                                                        LIMIT=150 ;;
+      */screens/*|*_screen.dart|*_cubit.dart|*_state.dart|*_model.dart|*/models/*) LIMIT=200 ;;
     esac
     if [ "$LIMIT" -gt 0 ] && [ "$LINES" -gt "$LIMIT" ]; then
       echo "  FAIL: ${p} = ${LINES} lines (limit ${LIMIT})."

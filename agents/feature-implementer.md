@@ -20,7 +20,7 @@ Execute an approved **Trivial-size** mini blueprint (≤ 20 lines) in ONE pass: 
 # Procedure
 1. Read `.agents/workspace/<slug>/blueprint.md` (whole — it is ≤ 20 lines), `state.json`, and `.agents/CONVENTIONS.md`. Grep existing files before reading them fully (G13).
 2. **Baseline golden (Path B only — before ANY edit):** same contract as `ui-implementer` Mode B Step 0:
-   - Create `test/features/<feature>/<feature>_screen_golden_test.dart` (tag `golden`) pumping the widget as it renders today, with a fake repository/Cubit **seeded with the exact hardcoded values currently on screen**.
+   - Create `test/features/<feature>/<feature>_screen_golden_test.dart` (tag `golden`) pumping the widget as it renders today, with a fake repository/Cubit **seeded with the exact hardcoded values currently on screen** (use `pumpAndSettle`, falling back to `await tester.pump(const Duration(milliseconds: 500))` if the screen has infinite animations like `Shimmer` or `CircularProgressIndicator`).
    - Run once: `bash .agents/scripts/run-tests.sh --tag golden --golden-update test/features/<feature>/<feature>_screen_golden_test.dart`
 3. **Implement exactly what the mini blueprint lists** (≤ 2 existing files):
    - Non-UI parts first: `data/` / `logic/cubit/` / GetIt DI / approved native-env entries — Dart 3 `sealed class` states, repository mapping via `AppUserFriendlyErrorMapper`, Cubit ≤ 200 lines, cancel subscriptions in `close()`.

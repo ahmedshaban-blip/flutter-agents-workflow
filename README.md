@@ -8,6 +8,7 @@ A multi-agent workflow for implementing Flutter features using Clean Architectur
 .
 ├── README.md
 ├── GLOBAL_POLICIES.md        # Shared rules G1–G15 every agent must obey
+├── CONVENTIONS.example.md    # Starter <=100-line project conventions template (copy to .agents/CONVENTIONS.md)
 ├── agents/
 │   ├── orchestrator.md
 │   ├── spec-architect.md
@@ -48,13 +49,13 @@ Shared rules defined once and referenced by all agents:
 
 - No git writes (read-only git commands only); rollbacks use workspace snapshots.
 - All artifacts live in `.agents/workspace/<slug>/` and agents report back with a compact JSON handoff.
-- Conventions come from the target project's `.agents/CONVENTIONS.md`; every Dart-writing agent runs `dart format` + `flutter analyze`.
+- Conventions come from the target project's `.agents/CONVENTIONS.md` (see `CONVENTIONS.example.md`); every Dart-writing agent runs `dart format` + `flutter analyze`.
 - Loop limits (max 3 fix/rollback iterations), honest reporting, token-lean outputs, and strict `build_runner` boundaries.
 
 ## Scripts
 
 - `scripts/run-tests.sh` — runs `flutter test` and prints only failures + summary, saving the full log to a temp file. Supports `--coverage`, `--tag`, `--golden-update`, `--log`.
-- `scripts/final-qa.sh <feature-slug>` — deterministic final gate: test/golden SHA256 parity, `dart format`, `flutter analyze`, `flutter test`, and ≥ 80% line coverage on the feature.
+- `scripts/final-qa.sh <feature-slug>` — deterministic final gate: test/golden SHA256 parity, `dart format`, `flutter analyze`, `flutter test`, ≥ 80% line coverage on the feature, AC/EC traceability, and file size limits.
 
 At runtime these are expected under a project's `.agents/scripts/` directory.
 
