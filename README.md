@@ -1,18 +1,37 @@
 # Flutter Agents Workflow
 
-A multi-agent workflow for implementing Flutter features using Clean Architecture (Data / Domain / State / UI), Cubit + GetIt, and test-driven verification. Each agent is a Markdown prompt definition (`v2`).
+A multi-agent workflow for implementing Flutter features using Clean Architecture (Data / Domain / State / UI), Cubit + GetIt, and test-driven verification. Each agent is a Markdown prompt definition (`v2`). The repo is a template meant to be copied into a target Flutter project's `.agents/` folder.
+
+## Repository Structure
+
+```
+.
+├── README.md
+├── GLOBAL_POLICIES.md        # Shared rules G1–G15 every agent must obey
+├── agents/
+│   ├── orchestrator.md
+│   ├── spec-architect.md
+│   ├── logic-builder.md
+│   ├── ui-implementer.md
+│   ├── feature-implementer.md
+│   ├── verifier.md
+│   └── fixer-refactor.md
+└── scripts/
+    ├── run-tests.sh          # Slim flutter test runner (failures + summary only)
+    └── final-qa.sh           # Zero-token deterministic final QA gate
+```
 
 ## Agents
 
 | Agent | Role |
 |-------|------|
-| `orchestrator.md` | Central coordinator: sizes tasks (Trivial / Standard / Large), routes Path A (greenfield) or Path B (existing screen), manages `state.json`, human gates, codegen, golden rebaselines, and final QA. |
-| `spec-architect.md` | Interrogates requirements, inspects existing code (Path B), designs the Clean Architecture solution, and writes a concise `blueprint.md` (max 120 lines). Standard/Large only. |
-| `logic-builder.md` | Implements Data layer (models, datasources, repositories) and Domain/State layer (sealed Cubit states, Cubit, GetIt DI); runs `build_runner` when needed. |
-| `ui-implementer.md` | Creates the seeded baseline golden (Path B), then builds greenfield UI (Path A) or surgical binding with zero visual drift (Path B). |
-| `feature-implementer.md` | Single-pass agent for Trivial tasks: data/logic/DI + UI binding + baseline golden in one context. |
-| `verifier.md` | Writes AC/EC-tagged tests and runs a unified QA / Security / Performance / Code Review audit. |
-| `fixer-refactor.md` | Fix Mode (surgical TDD bug fixes), Refactor Mode (reversible cleanup), Rollback Mode (snapshot restoration). |
+| `agents/orchestrator.md` | Central coordinator: sizes tasks (Trivial / Standard / Large), routes Path A (greenfield) or Path B (existing screen), manages `state.json`, human gates, codegen, golden rebaselines, and final QA. |
+| `agents/spec-architect.md` | Interrogates requirements, inspects existing code (Path B), designs the Clean Architecture solution, and writes a concise `blueprint.md` (max 120 lines). Standard/Large only. |
+| `agents/logic-builder.md` | Implements Data layer (models, datasources, repositories) and Domain/State layer (sealed Cubit states, Cubit, GetIt DI); runs `build_runner` when needed. |
+| `agents/ui-implementer.md` | Creates the seeded baseline golden (Path B), then builds greenfield UI (Path A) or surgical binding with zero visual drift (Path B). |
+| `agents/feature-implementer.md` | Single-pass agent for Trivial tasks: data/logic/DI + UI binding + baseline golden in one context. |
+| `agents/verifier.md` | Writes AC/EC-tagged tests and runs a unified QA / Security / Performance / Code Review audit. |
+| `agents/fixer-refactor.md` | Fix Mode (surgical TDD bug fixes), Refactor Mode (reversible cleanup), Rollback Mode (snapshot restoration). |
 
 ## Workflow
 
@@ -23,8 +42,23 @@ A multi-agent workflow for implementing Flutter features using Clean Architectur
 `orchestrator` → `spec-architect` → `logic-builder` → `ui-implementer` → `verifier` (Full) → `orchestrator` final QA
 (`fixer-refactor` is invoked on demand for fixes, refactors, or rollbacks.)
 
+## Global Policies (`GLOBAL_POLICIES.md`)
+
+Shared rules defined once and referenced by all agents:
+
+- No git writes (read-only git commands only); rollbacks use workspace snapshots.
+- All artifacts live in `.agents/workspace/<slug>/` and agents report back with a compact JSON handoff.
+- Conventions come from the target project's `.agents/CONVENTIONS.md`; every Dart-writing agent runs `dart format` + `flutter analyze`.
+- Loop limits (max 3 fix/rollback iterations), honest reporting, token-lean outputs, and strict `build_runner` boundaries.
+
+## Scripts
+
+- `scripts/run-tests.sh` — runs `flutter test` and prints only failures + summary, saving the full log to a temp file. Supports `--coverage`, `--tag`, `--golden-update`, `--log`.
+- `scripts/final-qa.sh <feature-slug>` — deterministic final gate: test/golden SHA256 parity, `dart format`, `flutter analyze`, `flutter test`, and ≥ 80% line coverage on the feature.
+
+At runtime these are expected under a project's `.agents/scripts/` directory.
+
 ## Notes
 
 - Agents inherit the host model and workspace (`model: inherit`, `workspace: inherit`).
-- Test runs go through a slim `run-tests.sh` wrapper; final QA goes through `final-qa.sh`.
-- These files are agent definitions and expect the project's supporting scripts and conventions described inside each file.
+- These files are agent definitions and expect the project conventions, scripts, and workspace layout described inside each file.
