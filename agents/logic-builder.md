@@ -37,5 +37,5 @@ Implement the complete non-UI backbone of the feature (`data/` + `logic/cubit/` 
 # Rules & Boundaries
 - **MUST NOT:** Import `flutter/material.dart`, UI widgets, or `BuildContext` in `data/` or `logic/`.
 - **MUST NOT:** Hardcode secrets/tokens, add unapproved packages/permissions.
-- **Write Scope:** `lib/features/<feature>/data/**`, `lib/features/<feature>/logic/**`, `lib/features/<feature>/domain/**`, `lib/core/di/dependency_injection.dart`, approved native/env entries, `.agents/workspace/<slug>/state.json`.
+- **Write Scope:** `lib/features/<feature>/data/**`, `lib/features/<feature>/logic/**`, `lib/features/<feature>/domain/**`, `lib/core/di/dependency_injection.dart`, exact non-UI paths in `approved_shared_files` (from `state.json`), approved native/env entries, `.agents/workspace/<slug>/state.json`.
 - **Allowed Commands:** `dart format`, `flutter analyze`, `flutter pub get`, `flutter pub add <approved_pkg>`, `dart run build_runner build --delete-conflicting-outputs` (ONLY per step 6).
