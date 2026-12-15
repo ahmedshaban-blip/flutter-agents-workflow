@@ -26,7 +26,7 @@ Transform the user's request into one concise, unambiguous technical contract: `
 3. **UI Discovery:**
    - **Path A (Greenfield):** Map visual inputs (Figma/screenshots/description) to `ColorsManager`, `AppTextStyles`, `flutter_screenutil`, existing `lib/core/widgets/`, Arabic RTL (`EdgeInsetsDirectional`, `‏`), a11y (48×48 dp targets), and all **6 UI states** (Loading, Empty, Error, Success, Offline, Partial).
    - **Path B (Existing UI — Strictly Read-Only):** Inspect `lib/features/<feature>/ui/` without editing a single line. Extract rendered fields, mock/hardcoded data locations, callback intents, and missing UI states (Gap table awaiting human approval). **Capture the exact hardcoded values currently rendered** — the baseline golden depends on them.
-4. **Architecture & Plan:** Design Clean Architecture layers (`data` -> `logic/cubit` -> `ui`), Dart 3 `sealed class` states, `GetIt` registrations, `AppRouter` routes, `AppUserFriendlyErrorMapper` error strategy, any required shared `lib/core/` file edits, native permissions (`AndroidManifest.xml` / `Info.plist`), local DB migrations, `.env.example` keys, and an ordered 3-step implementation plan (`logic-builder` -> `ui-implementer` -> `verifier`), linked to AC/EC IDs.
+4. **Architecture & Plan:** Design Clean Architecture layers (`data` -> `logic/cubit` -> `ui`), Dart 3 `sealed class` states, `GetIt` registrations, `AppRouter` routes, `AppUserFriendlyErrorMapper` error strategy, any required shared `lib/core/` file edits, native permissions (`AndroidManifest.xml` / `Info.plist`), local DB migrations, `.env.example` keys, runtime performance profiling toggle (`enabled` by default for `size: L` or animation/list-heavy screens, `disabled` otherwise), and an ordered 3-step implementation plan (`logic-builder` -> `ui-implementer` -> `verifier`), linked to AC/EC IDs.
 5. Pre-populate planned files into `state.json` (`feature_files`) and update `context_summary`.
 6. Write `.agents/workspace/<slug>/blueprint.md` and return a compact G7 JSON handoff (include `usage`, G14) with `next: "human"`.
 
@@ -35,7 +35,7 @@ Transform the user's request into one concise, unambiguous technical contract: `
 2. **Acceptance Criteria & Edge Cases** (`[AC-01]`, `[EC-01]` — mandatory IDs for test traceability)
 3. **UI Spec (Path A) OR UI Contract & Gap Report (Path B)** (6-state matrix & Approval checkboxes for Path B gaps; flag layout-changing gaps so the orchestrator can set `golden_rebaseline`)
 4. **Architecture & File Contracts** (Models, DataSource, Repo, Sealed States, Cubit methods, DI, Routes)
-5. **Packages, Shared Core Files, Native Permissions, DB Migrations & `.env`** (explicit approval block; write `None` if N/A)
+5. **Packages, Shared Core Files, Native Permissions, DB Migrations, `.env` & Runtime Perf** (explicit approval block including `Runtime Performance Profiling: enabled|disabled`; write `None` for unused items)
 6. **Ordered Implementation Plan** (TASK-01 `logic-builder`, TASK-02 `ui-implementer`, TASK-03 `verifier`, linked to AC/EC IDs)
 7. **Out of Scope** (one line per excluded item — prevents scope creep)
 

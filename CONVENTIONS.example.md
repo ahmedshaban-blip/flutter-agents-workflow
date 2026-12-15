@@ -27,7 +27,8 @@ Copy this file to `.agents/CONVENTIONS.md` in your target Flutter project and ad
 - Never commit API keys, tokens, or secrets; store runtime secrets in `.env` (document keys in `.env.example`) and sensitive user tokens in `flutter_secure_storage`.
 - Enforce HTTPS for all network endpoints and avoid logging PII.
 
-## 5. Testing Conventions
+## 5. Testing & Runtime Performance Conventions
 - Mirror `lib/features/<feature>/` under `test/features/<feature>/`.
 - Prefix every `test()` and `testWidgets()` description with `[AC-NN]` or `[EC-NN]` matching `blueprint.md`.
 - Tag golden tests with `tags: 'golden'`.
+- For profile-mode runtime performance tests (`runtime_perf: true`), copy `test_driver/perf_driver.example.dart` to `test_driver/perf_driver.dart` and place tests at `integration_test/features/<feature>/<feature>_perf_test.dart` (targets: `avg_frame_build_ms <= 10ms`, `p99_frame_build_ms <= 16ms`).

@@ -17,21 +17,23 @@ A multi-agent workflow for implementing Flutter features using Clean Architectur
 │   ├── feature-implementer.md
 │   ├── verifier.md
 │   └── fixer-refactor.md
-└── scripts/
-    ├── run-tests.sh          # Slim flutter test runner (failures + summary only)
-    └── final-qa.sh           # Zero-token deterministic final QA gate
+├── scripts/
+│   ├── run-tests.sh          # Slim flutter test & profile-mode perf runner (failures/metrics + summary only)
+│   └── final-qa.sh           # Zero-token deterministic final QA gate
+└── test_driver/
+    └── perf_driver.example.dart # Profile-mode integration_test driver template (copy to test_driver/perf_driver.dart)
 ```
 
 ## Agents
 
 | Agent | Role |
 |-------|------|
-| `agents/orchestrator.md` | Central coordinator: sizes tasks (Trivial / Standard / Large), routes Path A (greenfield) or Path B (existing screen), manages `state.json`, human gates, codegen, golden rebaselines, and final QA. |
+| `agents/orchestrator.md` | Central coordinator: sizes tasks (Trivial / Standard / Large), routes Path A (greenfield) or Path B (existing screen), manages `state.json`, human gates, codegen, golden rebaselines, `runtime_perf` toggle, and final QA. |
 | `agents/spec-architect.md` | Interrogates requirements, inspects existing code (Path B), designs the Clean Architecture solution, and writes a concise `blueprint.md` (max 120 lines). Standard/Large only. |
 | `agents/logic-builder.md` | Implements Data layer (models, datasources, repositories) and Domain/State layer (sealed Cubit states, Cubit, GetIt DI); runs `build_runner` when needed. |
 | `agents/ui-implementer.md` | Creates the seeded baseline golden (Path B), then builds greenfield UI (Path A) or surgical binding with zero visual drift (Path B). |
 | `agents/feature-implementer.md` | Single-pass agent for Trivial tasks: data/logic/DI + UI binding + baseline golden in one context. |
-| `agents/verifier.md` | Writes AC/EC-tagged tests and runs a unified QA / Security / Performance / Code Review audit. |
+| `agents/verifier.md` | Writes AC/EC-tagged tests (plus optional profile-mode runtime perf tests) and runs a unified QA / Security / Performance / Code Review audit. |
 | `agents/fixer-refactor.md` | Fix Mode (surgical TDD bug fixes), Refactor Mode (reversible cleanup), Rollback Mode (snapshot restoration). |
 
 ## Workflow
@@ -54,8 +56,8 @@ Shared rules defined once and referenced by all agents:
 
 ## Scripts
 
-- `scripts/run-tests.sh` — runs `flutter test` and prints only failures + summary, saving the full log to a temp file. Supports `--coverage`, `--tag`, `--golden-update`, `--log`.
-- `scripts/final-qa.sh <feature-slug>` — deterministic final gate: test/golden SHA256 parity, `dart format`, `flutter analyze`, `flutter test`, ≥ 80% line coverage on the feature, AC/EC traceability, and file size limits.
+- `scripts/run-tests.sh` — runs `flutter test` and prints only failures + summary, saving the full log to a temp file. Supports `--coverage`, `--tag`, `--golden-update`, `--perf` (profile-mode `flutter drive` frame profiling with graceful skip if no device is connected), `--log`.
+- `scripts/final-qa.sh <feature-slug>` — deterministic final gate: test/golden SHA256 parity, `dart format`, `flutter analyze`, `flutter test`, ≥ 80% line coverage on the feature, AC/EC traceability, and hybrid content+path file size limits.
 
 At runtime these are expected under a project's `.agents/scripts/` directory.
 
