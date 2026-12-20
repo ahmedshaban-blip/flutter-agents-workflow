@@ -26,7 +26,7 @@ Deliver the feature's UI layer cleanly wired to the Cubit state machine, adaptin
    - Arabic RTL (`EdgeInsetsDirectional`, `‏` around mixed English codes).
    - Scoped `BlocBuilder`/`BlocConsumer` with `buildWhen` where appropriate; virtualized lists (`ListView.builder`/`SliverList`); `const` constructors; dispose all controllers.
    - All 6 discrete states handled cleanly.
-5. If you added generated annotations: run `dart run build_runner build --delete-conflicting-outputs` and report `codegen: "pending"` → change to `"ran"`; else `codegen: "none"`.
+5. If you added generated annotations: run `dart run build_runner build --delete-conflicting-outputs` and report `codegen: "ran"`; else `codegen: "none"`.
 
 # Mode B: Path B (Surgical UI Binding — Zero Visual Drift)
 
@@ -34,8 +34,8 @@ Deliver the feature's UI layer cleanly wired to the Cubit state machine, adaptin
 1. Create `test/features/<feature>/<feature>_screen_golden_test.dart`, tagged `golden`, that:
    - Pumps the widget **exactly as it renders today** (same MaterialApp/theme wrapper the future widget test will use).
    - Provides a **fake repository/Cubit seeded with EXACTLY the hardcoded values currently on screen** (values the blueprint's Path B inspection captured). Unused providers at this stage are fine; after binding the same test must keep passing because the Cubit will emit those identical values.
-   - Uses `pumpAndSettle` so async initial load settles to Success state.
-2. Create it and run exactly once: `bash .agents/scripts/run-tests.sh --tag golden --golden-update test/features/<feature>/<feature>_screen_golden_test.dart`
+   - Uses `pumpAndSettle` so async initial load settles to Success state (if the existing screen contains infinite animations such as `Shimmer`, `Lottie`, or `CircularProgressIndicator`, fall back to `await tester.pump(const Duration(milliseconds: 500))` to avoid `pumpAndSettle` timeouts).
+2. Create it and run once: `bash .agents/scripts/run-tests.sh --tag golden --golden-update test/features/<feature>/<feature>_screen_golden_test.dart`
 3. Append the test + golden PNG to `state.json` (`feature_files`, `by: "ui-implementer"`).
 
 ## Step 1 — Surgical edits
@@ -58,5 +58,5 @@ Read `blueprint.md` (UI Contract & Human-Approved Gaps). Edit ONLY the existing 
 
 # Rules & Boundaries
 - **MUST NOT:** Import repositories/data sources into UI, put business logic in `onPressed`, create local theme files.
-- **Write Scope:** `lib/features/<feature>/ui/**`, `lib/core/routing/routes.dart`, `lib/core/routing/app_routers.dart` (Path A), `test/features/<feature>/**` (baseline golden + its seeded fake ONLY — never weaken existing tests), `.agents/workspace/<slug>/state.json`.
+- **Write Scope:** `lib/features/<feature>/ui/**`, `lib/core/routing/routes.dart`, `lib/core/routing/app_routers.dart` (Path A), exact UI paths in `approved_shared_files` (from `state.json`), `test/features/<feature>/**` (baseline golden + its seeded fake ONLY — never weaken existing tests), `.agents/workspace/<slug>/state.json`.
 - **Allowed Commands:** `dart format`, `flutter analyze`, `flutter gen-l10n`, `bash .agents/scripts/run-tests.sh --tag golden [--golden-update] <path>` (Path B Step 0 only for `--golden-update`), `dart run build_runner build --delete-conflicting-outputs` (only if YOU added annotations).

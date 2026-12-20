@@ -12,7 +12,7 @@ set -euo pipefail
 #   5. Line coverage >= 80% on lib/features/<slug>/ (from lcov.info)
 #   6. Golden parity (--no-update-goldens)
 #   7. AC/EC traceability: every ID in blueprint.md has a matching test title
-#   8. File size limits for touched source files (widget<=150, screen/cubit/state/model<=200)
+#   8. File size limits for touched source files (hybrid AST-like content + path detection)
 
 SLUG="${1:-}"
 if [ -z "$SLUG" ]; then
@@ -26,6 +26,7 @@ BLUEPRINT="${WS}/blueprint.md"
 STATE="${WS}/state.json"
 FEATURE_LIB="lib/features/${SLUG}"
 FEATURE_TEST="test/features/${SLUG}"
+ROUTER_FILE="lib/core/routing/app_routers.dart"
 COV_FILE="coverage/lcov.info"
 RUN_TESTS=".agents/scripts/run-tests.sh"
 COV_MIN=80
@@ -41,7 +42,7 @@ if [ ! -d "$FEATURE_TEST" ]; then
   echo "FAIL: ${FEATURE_TEST} does not exist — every feature must ship tests."
   exit 1
 fi
-if ! ls "$FEATURE_TEST"/*_test.dart >/dev/null 2>&1; then
+if [ -z "$(find "$FEATURE_TEST" -name '*_test.dart' -print -quit 2>/dev/null)" ]; then
   echo "FAIL: No *_test.dart files under ${FEATURE_TEST}."
   exit 1
 fi
@@ -147,7 +148,7 @@ if [ "$TRACE_FAIL" -ne 0 ]; then
 fi
 echo "  PASS: All blueprint AC/EC IDs covered by tests."
 
-# ---------- 8. File size limits (touched source files from state.json) ----------
+# ---------- 8. File size limits (hybrid content + path detection) ----------
 echo "[8/8] Checking file size limits for touched source files..."
 SIZE_FAIL=0
 if [ -f "$STATE" ]; then
@@ -155,18 +156,49 @@ if [ -f "$STATE" ]; then
   while IFS= read -r p; do
     [ -z "$p" ] && continue
     case "$p" in
-      "lib/features/${SLUG}/"*) ;;
+      "lib/features/${SLUG}/"*.dart) ;;
       *) continue ;;
     esac
+    # Skip generated codegen files
+    case "$p" in
+      *.g.dart|*.freezed.dart) continue ;;
+    esac
     [ -f "$p" ] || continue
+
     LINES=$(wc -l < "$p" | tr -d ' ')
     LIMIT=0
-    case "$p" in
-      */widgets/*)                          LIMIT=150 ;;
-      */screens/*|*_cubit.dart|*_state.dart|*_model.dart|*/models/*) LIMIT=200 ;;
-    esac
+    KIND=""
+
+    # --- Primary: Content-based classification ---
+    if grep -Eq '\b(CupertinoPage|Base|App)?Scaffold\s*\(' "$p"; then
+      LIMIT=200
+      KIND="screen/page"
+    elif grep -Eq 'class[[:space:]]+[A-Za-z0-9_]+[[:space:]]+extends[[:space:]]+(Stateless|Stateful|Hook|Consumer)Widget\b' "$p"; then
+      WIDGET_CLASS=$(grep -Eo 'class[[:space:]]+[A-Za-z0-9_]+[[:space:]]+extends[[:space:]]+(Stateless|Stateful|Hook|Consumer)Widget\b' "$p" | head -n 1 | awk '{print $2}')
+      if [ -n "$WIDGET_CLASS" ] && [ -f "$ROUTER_FILE" ] && grep -Eq "\b${WIDGET_CLASS}\b" "$ROUTER_FILE"; then
+        LIMIT=200
+        KIND="routed-screen"
+      else
+        LIMIT=150
+        KIND="widget"
+      fi
+    elif grep -Eq 'extends[[:space:]]+(Cubit|Bloc)<|sealed[[:space:]]+class[[:space:]]+|fromJson\s*\(|toJson\s*\(|@freezed|@JsonSerializable' "$p"; then
+      LIMIT=200
+      KIND="logic/state/model"
+    else
+      # --- Fallback: Path & filename pattern classification ---
+      case "$p" in
+        */widgets/*)
+          LIMIT=150
+          KIND="widget(path)" ;;
+        */screens/*|*/pages/*|*/[Ss]creen*.dart|*[Ss]creen.dart|*/[Pp]age*.dart|*[Pp]age.dart|*_cubit.dart|*_state.dart|*_model.dart|*/models/*)
+          LIMIT=200
+          KIND="screen/logic/model(path)" ;;
+      esac
+    fi
+
     if [ "$LIMIT" -gt 0 ] && [ "$LINES" -gt "$LIMIT" ]; then
-      echo "  FAIL: ${p} = ${LINES} lines (limit ${LIMIT})."
+      echo "  FAIL: ${p} [${KIND}] = ${LINES} lines (limit ${LIMIT})."
       SIZE_FAIL=1
     fi
   done <<< "$STATE_PATHS"
